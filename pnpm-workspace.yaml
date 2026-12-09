@@ -1,4 +1,10 @@
 allowBuilds:
   '@prisma/engines': true
+  builds: true
   esbuild: true
   prisma: true
+permissions:
+  '@scarf/scarf':
+    build: true
+  builds:
+    skills: true
