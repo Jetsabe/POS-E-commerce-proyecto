@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import bcrypt from 'bcryptjs';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client.js';
 
@@ -8,41 +9,57 @@ const prisma = new PrismaClient({ adapter });
 async function main() {
   console.log('Iniciando inyección de datos...');
 
+  const hashedPassword = await bcrypt.hash('password123', 10);
 
+
+  await prisma.garantia.deleteMany();
+  await prisma.historialEstadoEnvio.deleteMany();
+  await prisma.detalleVenta.deleteMany();
+  await prisma.ventaWeb.deleteMany();
+  await prisma.puntoVenta.deleteMany();
+  await prisma.estadoCaja.deleteMany();
+  await prisma.inventario.deleteMany();
+  await prisma.catalogo.deleteMany();
+
+  // ==========================================
+  // 1. USUARIOS (EMPLEADOS)
+  // ==========================================
   const admin = await prisma.usuario.upsert({
     where: { correo: 'admin@deportes.com' },
-    update: {},
+    update: { password: hashedPassword },
     create: {
       nombre: 'Laura Gómez',
       correo: 'admin@deportes.com',
-      password: 'password123',
+      password: hashedPassword,
       role: 'ADMIN',
     },
   });
 
   const cajero = await prisma.usuario.upsert({
     where: { correo: 'cajero@deportes.com' },
-    update: {},
+    update: { password: hashedPassword },
     create: {
       nombre: 'Andrés Morales',
       correo: 'cajero@deportes.com',
-      password: 'password123',
+      password: hashedPassword,
       role: 'CAJERO',
     },
   });
 
   const vendedor = await prisma.usuario.upsert({
     where: { correo: 'vendedor@deportes.com' },
-    update: {},
+    update: { password: hashedPassword },
     create: {
       nombre: 'Sofía Castro',
       correo: 'vendedor@deportes.com',
-      password: 'password123',
+      password: hashedPassword,
       role: 'VENDEDOR',
     },
   });
 
-  
+  // ==========================================
+  // 2. ESTADO DE CAJA (APERTURA Y CIERRE)
+  // ==========================================
   await prisma.estadoCaja.createMany({
     data: [
       {
@@ -62,7 +79,9 @@ async function main() {
     ],
   });
 
-  
+  // ==========================================
+  // 3. CATÁLOGO E INVENTARIO
+  // ==========================================
   const catConjuntoPantalon = await prisma.catalogo.create({
     data: {
       nombre: 'Conjunto Deportivo Pro Fit',
@@ -90,7 +109,6 @@ async function main() {
     },
   });
 
-  
   const inv1 = await prisma.inventario.create({
     data: {
       idCatalogo: catConjuntoPantalon.id,
@@ -139,170 +157,206 @@ async function main() {
     },
   });
 
-  
-  const ventaPresencial1 = await prisma.puntoVenta.create({
+  // ==========================================
+  // 4. VENTAS FÍSICAS (PUNTO DE VENTA POS)
+  // ==========================================
+  await prisma.puntoVenta.create({
     data: {
       idUsuario: cajero.id,
-      CiCliente: '1018456789',
+      CiCliente: '24.590.282',
+      numero_comprobante: 'POS-2026-0001',
       total: 140000,
-      metodo_de_pago: 'Efectivo',
+      metodo_de_pago: 'EFECTIVO',
       detalle_venta: {
         create: [
           {
             idInventario: inv1.id,
             cantidad: 1,
             precio_unitario: 140000,
+            costo_unitario: inv1.precio_costo,
           },
         ],
       },
-      comprobante_interno: {
-        create: {
-          idUsuario: cajero.id,
-          numero_comprobante: 'CI-2026-0001',
-        },
-      },
     },
-    include: { detalle_venta: true },
   });
 
   await prisma.puntoVenta.create({
     data: {
       idUsuario: vendedor.id,
-      CiCliente: '52987654',
+      CiCliente: '19.845.120',
+      numero_comprobante: 'POS-2026-0002',
       total: 295000,
-      metodo_de_pago: 'Nequi / Transferencia',
+      metodo_de_pago: 'TRANSFERENCIA',
       detalle_venta: {
         create: [
           {
             idInventario: inv3.id,
             cantidad: 1,
             precio_unitario: 125000,
+            costo_unitario: inv3.precio_costo,
           },
           {
             idInventario: inv4.id,
             cantidad: 2,
             precio_unitario: 85000,
+            costo_unitario: inv4.precio_costo,
           },
         ],
-      },
-      comprobante_interno: {
-        create: {
-          idUsuario: vendedor.id,
-          numero_comprobante: 'CI-2026-0002',
-        },
       },
     },
   });
 
-  
+  // ==========================================
+  // 5. CLIENTES WEB Y ÓRDENES (WEB + REDES SOCIALES)
+  // ==========================================
   const clienteWeb1 = await prisma.clienteWeb.upsert({
     where: { correo: 'mateo.rodriguez@correo.com' },
-    update: {},
+    update: { password: hashedPassword },
     create: {
       nombre: 'Mateo Rodríguez',
       correo: 'mateo.rodriguez@correo.com',
       telefono: '3104567890',
-      password: 'password123',
+      password: hashedPassword,
     },
   });
 
   const clienteWeb2 = await prisma.clienteWeb.upsert({
     where: { correo: 'valentina.lopez@correo.com' },
-    update: {},
+    update: { password: hashedPassword },
     create: {
       nombre: 'Valentina López',
       correo: 'valentina.lopez@correo.com',
       telefono: '3209876543',
-      password: 'password123',
+      password: hashedPassword,
     },
   });
 
-  
-  const ventaWeb1 = await prisma.ventaWeb.create({
+  await prisma.ventaWeb.create({
     data: {
+      origen: 'WEB',
       idClienteWeb: clienteWeb1.id,
-      nombre: 'Mateo Rodríguez',
-      direccion: 'Calle 85 # 15-20, Apto 402, Bogotá',
+      idUsuario: vendedor.id,
+      numero_ticket: 'WEB-2026-0001',
+      estado: 'EN_CAMINO',
+      nombre_envio: 'Mateo Rodríguez',
+      telefono_envio: '3104567890',
+      direccion_envio: 'Calle 85 # 15-20, Apto 402, Bogotá',
+      referencias_envio: 'Edificio ladrillo a la vista, dejar en portería',
+      total: 140000,
       detalle_venta: {
         create: [
           {
             idInventario: inv2.id,
             cantidad: 1,
             precio_unitario: 140000,
+            costo_unitario: inv2.precio_costo,
           },
         ],
       },
-      ticket_compra: {
-        create: {
-          telefono_cliente: '3104567890',
-          nombre: 'Mateo Rodríguez',
-          direccion: 'Calle 85 # 15-20, Apto 402, Bogotá',
-          gestion_orden: {
-            create: {
-              idUsuario: vendedor.id,
-              estado: 'EN_CAMINO',
-            },
+      historial_envios: {
+        create: [
+          {
+            estado: 'PENDIENTE',
+            comentario: 'Pedido generado desde la tienda web',
           },
-        },
+          {
+            idUsuario: vendedor.id,
+            estado: 'PAGADO',
+            comentario: 'Pago confirmado por pasarela',
+          },
+          {
+            idUsuario: vendedor.id,
+            estado: 'EN_CAMINO',
+            comentario: 'Despachado con guía Interrapidísimo #7000984512',
+          },
+        ],
       },
     },
-    include: { detalle_venta: true },
   });
 
   await prisma.ventaWeb.create({
     data: {
+      origen: 'WEB',
       idClienteWeb: clienteWeb2.id,
-      nombre: 'Valentina López',
-      direccion: 'Carrera 43A # 10-50, El Poblado, Medellín',
+      idUsuario: admin.id,
+      numero_ticket: 'WEB-2026-0002',
+      estado: 'PAGADO',
+      nombre_envio: 'Valentina López',
+      telefono_envio: '3209876543',
+      direccion_envio: 'Carrera 43A # 10-50, El Poblado, Medellín',
+      referencias_envio: 'Frente al parque principal, torre B',
+      total: 250000,
       detalle_venta: {
         create: [
           {
             idInventario: inv3.id,
             cantidad: 2,
             precio_unitario: 125000,
+            costo_unitario: inv3.precio_costo,
           },
         ],
       },
-      ticket_compra: {
-        create: {
-          telefono_cliente: '3209876543',
-          nombre: 'Valentina López',
-          direccion: 'Carrera 43A # 10-50, El Poblado, Medellín',
-          gestion_orden: {
-            create: {
-              idUsuario: admin.id,
-              estado: 'PAGADO',
-            },
+      historial_envios: {
+        create: [
+          {
+            estado: 'PENDIENTE',
+            comentario: 'Pedido generado desde la tienda web',
           },
-        },
+          {
+            idUsuario: admin.id,
+            estado: 'PAGADO',
+            comentario: 'Transferencia verificada',
+          },
+        ],
       },
     },
   });
 
-  
-  await prisma.garantia.createMany({
-    data: [
-      {
-        idDetalleVenta: ventaPresencial1.detalle_venta[0].id,
-        fecha_reclamo: new Date('2026-12-07T10:30:00Z'),
-        motivo: 'Defecto en la costura de la manga izquierda',
-        resolucion: 'CAMBIO',
+  await prisma.ventaWeb.create({
+    data: {
+      origen: 'REDES_SOCIALES',
+      idClienteWeb: null,
+      idUsuario: vendedor.id,
+      numero_ticket: 'SOC-2026-0001',
+      estado: 'ENTREGADO',
+      nombre_envio: 'Camila Herrera',
+      telefono_envio: '3157891234',
+      direccion_envio: 'Avenida 6N # 25-10, Cali',
+      referencias_envio: 'Casa esquinera portón blanco',
+      total: 85000,
+      detalle_venta: {
+        create: [
+          {
+            idInventario: inv4.id,
+            cantidad: 1,
+            precio_unitario: 85000,
+            costo_unitario: inv4.precio_costo,
+          },
+        ],
       },
-      {
-        idDetalleVenta: ventaWeb1.detalle_venta[0].id,
-        fecha_reclamo: new Date('2026-12-07T14:15:00Z'),
-        motivo: 'El cliente solicita cambio de talla por error al pedir',
-        resolucion: 'PENDIENTE',
+      historial_envios: {
+        create: [
+          {
+            idUsuario: vendedor.id,
+            estado: 'PAGADO',
+            comentario: 'Pedido cerrado por Instagram DM',
+          },
+          {
+            idUsuario: vendedor.id,
+            estado: 'ENTREGADO',
+            comentario: 'Entregado al cliente',
+          },
+        ],
       },
-    ],
+    },
   });
 
-  console.log('¡Datos inyectados correctamente!');
+  console.log('¡Inyección de datos completada con éxito!');
 }
 
 main()
   .catch((e) => {
-    console.error('Error ejecutando el seed:', e);
+    console.error(e);
     process.exit(1);
   })
   .finally(async () => {

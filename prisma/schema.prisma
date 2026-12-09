@@ -38,7 +38,7 @@ CANCELADO
 
  enum Resolucion {
   PENDIENTE
-  CAMBIO
+  APROBADO
   RECHAZADO
  }
 
@@ -56,12 +56,23 @@ CANCELADO
   GRIS
  }
 
+ enum OrigenVenta {
+  WEB
+  REDES_SOCIALES
+}
+
+enum MetodoPago {
+  EFECTIVO
+  TARJETA
+  TRANSFERENCIA
+}
+
 model Catalogo {
-  id        Int       @id @default(autoincrement())
-  nombre    String
-  categoria Categoria
-  material  String
-  precio    Int
+  id          Int          @id @default(autoincrement())
+  nombre      String
+  categoria   Categoria
+  material    String
+  precio      Int
 
   inventarios Inventario[]
 
@@ -69,49 +80,36 @@ model Catalogo {
 }
 
 model Inventario {
-  id              Int              @id @default(autoincrement())
-  idCatalogo      Int              @map("id_catalogo")
-  sku             String           @unique
+  id              Int             @id @default(autoincrement())
+  idCatalogo      Int             @map("id_catalogo")
+  sku             String          @unique
   talla           Talla
   color           ColorDisponible
   cant_disponible Int
   proveedor       String
   precio_costo    Int
 
-  catalogo      Catalogo       @relation(fields: [idCatalogo], references: [id])
-  detalleVenta DetalleVenta[]
+  catalogo        Catalogo        @relation(fields: [idCatalogo], references: [id])
+  detalleVenta    DetalleVenta[]
 
   @@map("inventario")
 }
 
-model Usuario {
-  id       Int    @id @default(autoincrement())
-  nombre   String
-  correo   String @unique
-  password String @default("123456")
-  role     Role   @default(VENDEDOR)
 
-  punto_venta         PuntoVenta[]
-  estado_caja         EstadoCaja[]
-  comprobante_interno ComprobanteInterno[]
-  gestion_orden       GestionOrden[]
+model Usuario {
+  id                 Int                    @id @default(autoincrement())
+  nombre             String
+  correo             String                 @unique
+  password           String                 @default("123456")
+  role               Role                   @default(VENDEDOR)
+
+  punto_venta        PuntoVenta[]
+  estado_caja        EstadoCaja[]
+  ventas_web         VentaWeb[]
+  historial_envios   HistorialEstadoEnvio[]
+  garantias_atendidas Garantia[]
 
   @@map("usuario")
-}
-
-model PuntoVenta {
-  id             Int      @id @default(autoincrement())
-  fechaYhora     DateTime @default(now())
-  idUsuario      Int      @map("id_usuario")
-  CiCliente      String
-  total          Int
-  metodo_de_pago String
-
-  usuario             Usuario             @relation(fields: [idUsuario], references: [id])
-  comprobante_interno ComprobanteInterno?
-  detalle_venta       DetalleVenta[]
-
-  @@map("punto_venta")
 }
 
 model EstadoCaja {
@@ -122,30 +120,34 @@ model EstadoCaja {
   fechaYhoraCierre   DateTime?
   montoCierre        Int?
 
-  usuario Usuario @relation(fields: [idUsuario], references: [id])
+  usuario            Usuario   @relation(fields: [idUsuario], references: [id])
 
   @@map("estado_caja")
 }
 
-model ComprobanteInterno {
-  id                 Int      @id @default(autoincrement())
-  horaYfecha         DateTime @default(now())
-  idUsuario          Int      @map("id_usuario")
-  idPuntoVenta       Int      @unique @map("id_punto_venta")
-  numero_comprobante String   @unique
 
-  usuario     Usuario    @relation(fields: [idUsuario], references: [id])
-  punto_venta PuntoVenta @relation(fields: [idPuntoVenta], references: [id])
+model PuntoVenta {
+  id                 Int            @id @default(autoincrement())
+  fechaYhora         DateTime       @default(now())
+  idUsuario          Int            @map("id_usuario") 
+  CiCliente          String
+  numero_comprobante String         @unique 
+  total              Int
+  metodo_de_pago     String
 
-  @@map("comprobanteInterno")
+  usuario            Usuario        @relation(fields: [idUsuario], references: [id])
+  detalle_venta      DetalleVenta[]
+
+  @@map("punto_venta")
 }
 
+
 model ClienteWeb {
-  id       Int    @id @default(autoincrement())
-  nombre   String
-  correo   String @unique
-  telefono String
-  password String @default("123456")
+  id         Int        @id @default(autoincrement())
+  nombre     String
+  correo     String     @unique
+  telefono   String
+  password   String     @default("123456")
 
   ventas_web VentaWeb[]
 
@@ -153,67 +155,71 @@ model ClienteWeb {
 }
 
 model VentaWeb {
-  id           Int    @id @default(autoincrement())
-  idClienteWeb Int    @map("id_cliente_web")
-  nombre       String
-  direccion    String
+  id                Int                    @id @default(autoincrement())
+  fechaYhora        DateTime               @default(now())
+  origen            String                 @default("WEB") 
+  idClienteWeb      Int?                   @map("id_cliente_web") 
+  idUsuario         Int?                   @map("id_usuario") 
+  numero_ticket     String?                @unique 
+  estado            EstadoDeEnvio          @default(PENDIENTE)
+  nombre_envio      String
+  telefono_envio    String
+  direccion_envio   String
+  referencias_envio String?
+  total             Int
 
-  cliente_web   ClienteWeb     @relation(fields: [idClienteWeb], references: [id])
-  ticket_compra TicketCompra?
-  detalle_venta DetalleVenta[]
+  cliente_web       ClienteWeb?            @relation(fields: [idClienteWeb], references: [id])
+  usuario           Usuario?               @relation(fields: [idUsuario], references: [id])
+  detalle_venta     DetalleVenta[]
+  historial_envios  HistorialEstadoEnvio[]
 
   @@map("ventaWeb")
 }
 
-model TicketCompra {
-  id               Int    @id @default(autoincrement())
-  idVentaWeb       Int    @unique @map("id_venta_web")
-  telefono_cliente String
-  nombre           String
-  direccion        String
+model HistorialEstadoEnvio {
+  id         Int           @id @default(autoincrement())
+  idVentaWeb Int           @map("id_venta_web")
+  idUsuario  Int?          @map("id_usuario") 
+  estado     EstadoDeEnvio
+  fechaYhora DateTime      @default(now())
+  comentario String?       
 
-  venta_web     VentaWeb      @relation(fields: [idVentaWeb], references: [id])
-  gestion_orden GestionOrden?
+  venta_web  VentaWeb      @relation(fields: [idVentaWeb], references: [id])
+  usuario    Usuario?      @relation(fields: [idUsuario], references: [id])
 
-  @@map("ticketCompra")
+  @@map("historial_estado_envio")
 }
 
-model GestionOrden {
-  id             Int           @id @default(autoincrement())
-  idUsuario      Int           @map("id_usuario")
-  idTicketCompra Int           @unique @map("id_ticket_compra")
-  estado         EstadoDeEnvio @default(PENDIENTE)
-
-  usuario       Usuario      @relation(fields: [idUsuario], references: [id])
-  ticket_compra TicketCompra @relation(fields: [idTicketCompra], references: [id])
-
-  @@map("gestionOrden")
-}
 
 model DetalleVenta {
-  id              Int     @id @default(autoincrement())
-  idPuntoVenta    Int?    @map("id_punto_venta")
-  idVentaWeb      Int?    @map("id_venta_web")
-  idInventario    Int     @map("id_inventario")
+  id              Int         @id @default(autoincrement())
+  idPuntoVenta    Int?        @map("id_punto_venta")
+  idVentaWeb      Int?        @map("id_venta_web")
+  idInventario    Int         @map("id_inventario")
   cantidad        Int
-  precio_unitario Int
+  precio_unitario Int         
+  costo_unitario  Int         
 
-  punto_venta PuntoVenta? @relation(fields: [idPuntoVenta], references: [id])
-  venta_web   VentaWeb?   @relation(fields: [idVentaWeb], references: [id])
-  inventario  Inventario  @relation(fields: [idInventario], references: [id])
-  garantias   Garantia[]
+  punto_venta     PuntoVenta? @relation(fields: [idPuntoVenta], references: [id])
+  venta_web       VentaWeb?   @relation(fields: [idVentaWeb], references: [id])
+  inventario      Inventario  @relation(fields: [idInventario], references: [id])
+  garantias       Garantia[]
 
   @@map("detalleVenta")
 }
 
 model Garantia {
-  id             Int        @id @default(autoincrement())
-  idDetalleVenta Int        @map("id_detalle_venta")
-  fecha_reclamo  DateTime
-  motivo         String
-  resolucion     Resolucion @default(PENDIENTE)
+  id               Int          @id @default(autoincrement())
+  idDetalleVenta   Int          @map("id_detalle_venta")
+  idUsuario        Int?         @map("id_usuario") 
+  fecha_reclamo    DateTime     @default(now())
+  fecha_resolucion DateTime?
+  motivo           String
+  observacion      String?      
+  resolucion       Resolucion   @default(PENDIENTE)
 
-  detalle_venta DetalleVenta @relation(fields: [idDetalleVenta], references: [id])
+  detalle_venta    DetalleVenta @relation(fields: [idDetalleVenta], references: [id])
+  usuario          Usuario?     @relation(fields: [idUsuario], references: [id])
 
   @@map("garantia")
 }
