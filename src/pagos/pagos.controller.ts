@@ -1,13 +1,14 @@
-import { Controller, Post, Body, ParseIntPipe } from '@nestjs/common';
+import { Controller, Post, Body } from '@nestjs/common';
 import { PagosService } from './pagos.service.js';
+import { IniciarPagoDto } from './Dto/iniciarpago.dto.js';
 
 @Controller('pagos')
 export class PagosController {
   constructor(private readonly pagosService: PagosService) {}
 
   @Post('iniciar')
-  iniciarPago(@Body('ventaWebId', ParseIntPipe) ventaWebId: number) {
-    return this.pagosService.iniciarPago(ventaWebId);
+  iniciarPago(@Body() dto: IniciarPagoDto) {
+    return this.pagosService.iniciarPago(dto.ventaWebId);
   }
 
   @Post('webhook')
