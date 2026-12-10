@@ -14,6 +14,7 @@ import { DetalleVentaModule } from './detalleVenta/detalleVenta.module.js';
 import { HistorialEstadoEnvioModule } from './historialEstadoEnvio/historialEstadoEnvio.module.js';
 import { VentaWebModule } from './ventaWeb/ventaWeb.module.js';
 import { AuthModule } from './Auth/auth.module.js';
+import { PagosModule } from './pagos/pagos.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -36,6 +37,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     DetalleVentaModule,
     GarantiaModule,
     AuthModule,
+    PagosModule,
   ],
   controllers: [AppController],
   providers: [AppService],
