@@ -58,6 +58,9 @@ export class AuthService {
     if (!cliente) {
       throw new UnauthorizedException('Credenciales inválidas');
     }
+    if (!cliente.activo) { throw new UnauthorizedException('Esta cuenta ha sido desactivada');
+      
+    }
 
     const passwordValido = await bcrypt.compare(
       loginDto.password,

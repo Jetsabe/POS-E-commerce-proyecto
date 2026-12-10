@@ -3,7 +3,7 @@ import { IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength }
 import { ColorDisponible, Talla } from "../../../generated/prisma/enums.js";
 
 export class CreateInventarioDto{
-    @ApiProperty({ example: '1'})
+    @ApiProperty({ example: 1})
     @IsInt({message:'El id catalogo debe ser un numero'})
     @IsNotEmpty({message:'Este campo es obligatorio'})
     idCatalogo: number;
@@ -37,7 +37,7 @@ export class CreateInventarioDto{
     @IsString({message: 'Se espera una cadena de texto'})
     proveedor: string;
 
-    @ApiProperty({example: '550.000'})
+    @ApiProperty({example: 550.000})
     @IsNotEmpty({message:'Este campo no puede estar vacio'})
     @IsInt({message: 'Se espera un numero entero'})
     precio_costo: number

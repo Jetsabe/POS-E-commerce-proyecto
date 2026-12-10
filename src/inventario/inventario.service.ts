@@ -55,7 +55,7 @@ export class InventarioService {
       include: { catalogo: true },
     });
 
-    // Agregamos los campos calculados al vuelo sin tocar la base de datos- para saber la inversion que tengo en stock
+    // Agregamos los campos calculados al vuelo sin tocar la base de datos- para saber la inversion que hay en stock
     return items.map((item) => ({
       ...item,
       inversion_total: item.precio_costo * item.cant_disponible, // Ej: 75.000 * 20 = 1.500.000

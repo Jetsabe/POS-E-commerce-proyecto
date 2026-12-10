@@ -45,9 +45,7 @@ export class CatalogoController {
   @Roles('ADMIN', 'CAJERO')
   @ApiOperation({ summary: 'Actualizar producto' })
   @Patch(':id')
-  update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() updateCatalogoDto: updateCatalogoDto,
+  update(@Param('id', ParseIntPipe) id: number,@Body() updateCatalogoDto: updateCatalogoDto,
   ) {
     return this.catalogoService.update(id, updateCatalogoDto);
   }
