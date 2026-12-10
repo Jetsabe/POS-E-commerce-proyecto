@@ -57,7 +57,8 @@ async function main() {
     },
   });
 
-  // ==========================================
+  
+    // ==========================================
   // 2. ESTADO DE CAJA (APERTURA Y CIERRE)
   // ==========================================
   await prisma.estadoCaja.createMany({
@@ -65,16 +66,20 @@ async function main() {
       {
         idUsuario: cajero.id,
         fechaYhoraApertura: new Date('2026-12-06T08:00:00Z'),
-        montoApertura: 200000,
+        montoApertura: 100000,
         fechaYhoraCierre: new Date('2026-12-06T18:00:00Z'),
+        montoSistema: 680000,
         montoCierre: 680000,
+        estado: 'CERRADO',
       },
       {
         idUsuario: cajero.id,
         fechaYhoraApertura: new Date('2026-12-07T08:00:00Z'),
-        montoApertura: 250000,
+        montoApertura: 100000,
         fechaYhoraCierre: null,
+        montoSistema: null,
         montoCierre: null,
+        estado: 'ABIERTO',
       },
     ],
   });
@@ -279,7 +284,7 @@ async function main() {
       origen: 'WEB',
       idClienteWeb: clienteWeb2.id,
       idUsuario: admin.id,
-      numero_ticket: 'WEB-2026-0002',
+      numero_ticket: 'WEB-2026-0003',
       estado: 'PAGADO',
       nombre_envio: 'Valentina López',
       telefono_envio: '3209876543',
@@ -312,51 +317,50 @@ async function main() {
     },
   });
 
-  await prisma.ventaWeb.create({
+    await prisma.ventaWeb.create({
     data: {
-      origen: 'REDES_SOCIALES',
-      idClienteWeb: null,
-      idUsuario: vendedor.id,
-      numero_ticket: 'SOC-2026-0001',
-      estado: 'ENTREGADO',
-      nombre_envio: 'Camila Herrera',
-      telefono_envio: '3157891234',
-      direccion_envio: 'Avenida 6N # 25-10, Cali',
-      referencias_envio: 'Casa esquinera portón blanco',
-      total: 85000,
+      origen: 'WEB',
+      idClienteWeb: clienteWeb2.id,
+      idUsuario: admin.id,
+      numero_ticket: 'WEB-2026-0002',
+      estado: 'PAGADO',
+      nombre_envio: 'Valentina López',
+      telefono_envio: '3209876543',
+      direccion_envio: 'Carrera 43A # 10-50, El Poblado, Medellín',
+      referencias_envio: 'Frente al parque principal, torre B',
+      total: 250000,
       detalle_venta: {
         create: [
           {
-            idInventario: inv4.id,
-            cantidad: 1,
-            precio_unitario: 85000,
-            costo_unitario: inv4.precio_costo,
+            idInventario: inv3.id,
+            cantidad: 2,
+            precio_unitario: 125000,
+            costo_unitario: inv3.precio_costo,
           },
         ],
       },
       historial_envios: {
         create: [
           {
-            idUsuario: vendedor.id,
-            estado: 'PAGADO',
-            comentario: 'Pedido cerrado por Instagram DM',
+            estado: 'PENDIENTE',
+            comentario: 'Pedido generado desde la tienda web',
           },
           {
-            idUsuario: vendedor.id,
-            estado: 'ENTREGADO',
-            comentario: 'Entregado al cliente',
+            idUsuario: admin.id,
+            estado: 'PAGADO',
+            comentario: 'Pago confirmado por transferencia',
           },
         ],
       },
     },
   });
 
-  console.log('¡Inyección de datos completada con éxito!');
+  console.log('¡Datos inyectados con éxito!');
 }
 
 main()
   .catch((e) => {
-    console.error(e);
+    console.error('Error al ejecutar el semillero:', e);
     process.exit(1);
   })
   .finally(async () => {

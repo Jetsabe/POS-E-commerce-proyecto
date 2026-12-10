@@ -17,7 +17,6 @@ export class CreateCatalogoDto {
 
     @ApiProperty({example: 'licrado'})
     @IsString({message:'se espera una cadena de texto'})
-    @IsOptional()
     @IsNotEmpty({message:'este campo es obligatorio'})
     material: string
 

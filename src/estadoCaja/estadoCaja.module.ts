@@ -4,6 +4,7 @@ import { EstadoCajaService } from './estadoCaja.service.js';
 
 @Module({
   controllers: [EstadoCajaController],
-  providers: [EstadoCajaService]
+  providers: [EstadoCajaService],
+  exports: [EstadoCajaService]
 })
 export class EstadoCajaModule {}

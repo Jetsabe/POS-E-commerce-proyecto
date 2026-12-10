@@ -7,7 +7,7 @@ export class CreateUsuarioDto {
     @IsString({message: 'Se esperaba texto'})
     @IsNotEmpty({message: 'Este campo es obligatorio'})
     @MinLength(2,{message: 'Este campo no puede tener menos de 2 caracteres'})
-    @MaxLength(30,{message:' Este campo no puede tener mas de 30 caracteres'})
+    @MaxLength(20,{message:' Este campo no puede tener mas de 30 caracteres'})
     nombre: string;
 
     @ApiProperty({example: 'maria@gmail.com'})

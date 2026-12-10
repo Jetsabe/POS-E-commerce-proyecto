@@ -67,6 +67,11 @@ enum MetodoPago {
   TRANSFERENCIA
 }
 
+enum Sesion{
+  ABIERTO
+  CERRADO
+}
+
 model Catalogo {
   id          Int          @id @default(autoincrement())
   nombre      String
@@ -119,7 +124,9 @@ model EstadoCaja {
   montoApertura      Int
   fechaYhoraCierre   DateTime?
   montoCierre        Int?
-
+  montoSistema       Int?         
+  estado             Sesion @default(ABIERTO)
+  
   usuario            Usuario   @relation(fields: [idUsuario], references: [id])
 
   @@map("estado_caja")
@@ -133,7 +140,7 @@ model PuntoVenta {
   CiCliente          String
   numero_comprobante String         @unique 
   total              Int
-  metodo_de_pago     String
+  metodo_de_pago     MetodoPago
 
   usuario            Usuario        @relation(fields: [idUsuario], references: [id])
   detalle_venta      DetalleVenta[]
@@ -148,7 +155,7 @@ model ClienteWeb {
   correo     String     @unique
   telefono   String
   password   String     @default("123456")
-
+  activo     Boolean    @default(true)
   ventas_web VentaWeb[]
 
   @@map("clienteWeb")
