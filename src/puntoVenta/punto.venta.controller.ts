@@ -1,4 +1,4 @@
-import { Body, Controller, Get, ParseIntPipe, Post,Param } from '@nestjs/common';
+import { Body, Controller, Get, ParseIntPipe, Post,Param , Req} from '@nestjs/common';
 import { PuntoVentaService } from './punto.venta.service.js';
 import { CreatePuntoVentaDto } from './DTO/create.puntoVenta.dto.js';
 import { UseGuards } from '@nestjs/common'
@@ -16,11 +16,18 @@ import { ApiBearerAuth } from '@nestjs/swagger'
 export class PuntoVentaController {
     constructor(private readonly puntoVentaService: PuntoVentaService){}
 
-    @Roles('ADMIN','CAJERO')
-    @ApiOperation({summary:'Registrar venta'})
-    @Post()
-    registrarVenta(@Body()createPuntoVentaDto: CreatePuntoVentaDto){
-        return this.puntoVentaService.create(createPuntoVentaDto)
+
+@Roles('ADMIN', 'CAJERO')
+@ApiOperation({ summary: 'Registrar venta' })
+@Post()
+registrarVenta(
+  @Body() createPuntoVentaDto: CreatePuntoVentaDto, 
+  @Req() req: any, 
+) {
+  const idUsuario = req.user.id; 
+  return this.puntoVentaService.create(createPuntoVentaDto, idUsuario);
+
+
     }
 
     @Roles('ADMIN','CAJERO')

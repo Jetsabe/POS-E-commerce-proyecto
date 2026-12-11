@@ -7,7 +7,7 @@ export class PuntoVentaService {
   constructor(private readonly prisma: PrismaService) {}
 
   //  REGISTRA VENTA EN PUNTO FÍSICO (Con descuento automático de inventario)
-  async create(dto: CreatePuntoVentaDto) {
+  async create(dto: CreatePuntoVentaDto, idUsuario: number) {
     //Verifica que la caja esté ABIERTA antes de vender
     const cajaAbierta = await this.prisma.estadoCaja.findFirst({
       where: { estado: 'ABIERTO' },
@@ -18,12 +18,12 @@ export class PuntoVentaService {
     }
 
     // Verificar que el usuario (cajero) exista
-    const usuario = await this.prisma.usuario.findUnique({
-      where: { id: dto.idUsuario },
+    const usuarios = await this.prisma.usuario.findUnique({
+      where: { id: idUsuario },
     });
 
-    if (!usuario) {
-      throw new NotFoundException(`El usuario con ID ${dto.idUsuario} no existe.`);
+    if (!usuarios) {
+      throw new NotFoundException(`El usuario con ID ${idUsuario} no existe.`);
     }
 
     //  Ejecuta todo dentro de una TRANSACCIÓN atómica
@@ -80,7 +80,7 @@ export class PuntoVentaService {
       // Crea la venta junto con sus detalles anidados
       return tx.puntoVenta.create({
         data: {
-          idUsuario: dto.idUsuario,
+          idUsuario: idUsuario,
           CiCliente: dto.CiCliente,
           numero_comprobante: numeroComprobante,
           total: totalVenta,
