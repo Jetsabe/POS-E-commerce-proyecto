@@ -28,11 +28,6 @@ export class DetalleVentaItemDto {
 }
 
 export class CreatePuntoVentaDto {
-  @ApiProperty({ example: 2, description: 'ID del cajero o vendedor que realiza la venta' })
-  @IsInt({ message: 'Se esperaba un número entero' })
-  @IsPositive({ message: 'El ID de usuario debe ser positivo' })
-  @IsNotEmpty({ message: 'Este campo es obligatorio' })
-  idUsuario: number;
 
   @ApiProperty({ example: '1020304050', description: 'Cédula o documento del cliente' })
   @IsString({ message: 'La cédula debe ser texto' })

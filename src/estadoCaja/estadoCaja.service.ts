@@ -64,6 +64,9 @@ export class EstadoCajaService {
 
   //CERRAR CAJA Y REALIZAR ARQUEO
   async cerrarCaja(dto: UpdateEstadoCajaDto) {
+    if (dto.montoCierre == null || !Number.isInteger(dto.montoCierre)) {
+    throw new BadRequestException('El monto de cierre es obligatorio y debe ser un número entero.');
+  }
     const caja = await this.prisma.estadoCaja.findFirst({
       where: { estado: 'ABIERTO' },
     });

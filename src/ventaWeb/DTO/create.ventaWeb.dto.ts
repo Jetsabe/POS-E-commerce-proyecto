@@ -55,7 +55,7 @@ export class CreateVentaWebDto{
     @IsString()
     referencias_envio: string;
    
-    @ApiProperty({example: 230.000})
+    @ApiProperty({example: 230000})
     @IsInt()
     @IsNotEmpty({message: 'Este campo no puede estar vacio'})
     total: number;

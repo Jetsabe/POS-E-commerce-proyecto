@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from 'class-validator'
+import { IsEnum, IsInt, IsNotEmpty,  IsString, MaxLength, MinLength } from 'class-validator'
 import { ColorDisponible, Talla } from "../../../generated/prisma/enums.js";
 
 export class CreateInventarioDto{
@@ -17,17 +17,15 @@ export class CreateInventarioDto{
 
     @ApiProperty({enum: Talla, example: 'M'})
     @IsEnum(Talla)
-    @IsOptional()
     @IsNotEmpty({message:'Este campo es obligatorio'})
     talla: Talla;
 
     @ApiProperty({enum: ColorDisponible, example: 'MARRON'})
     @IsEnum(ColorDisponible)
-    @IsOptional()
     @IsNotEmpty({message: 'Este campo es obligatorio'})
     color: ColorDisponible;
 
-    @ApiProperty({example: '350'})
+    @ApiProperty({example: 350})
     @IsInt({message: 'Se espera un numero entero'})
     @IsNotEmpty({message: 'Este campo no puede estar vacio'})
     cant_disponible: number;
@@ -37,7 +35,7 @@ export class CreateInventarioDto{
     @IsString({message: 'Se espera una cadena de texto'})
     proveedor: string;
 
-    @ApiProperty({example: 550.000})
+    @ApiProperty({example: 550000})
     @IsNotEmpty({message:'Este campo no puede estar vacio'})
     @IsInt({message: 'Se espera un numero entero'})
     precio_costo: number

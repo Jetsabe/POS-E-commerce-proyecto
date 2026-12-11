@@ -64,6 +64,14 @@ export class InventarioService {
   }
  async update(id: number, data: UpdateInventarioDto) {
     await this.findOne(id);
+    if (data.idCatalogo) {
+    const catalogo = await this.prisma.catalogo.findUnique({
+      where: { id: data.idCatalogo },
+    });
+    if (!catalogo) {
+      throw new NotFoundException(`El catálogo con id ${data.idCatalogo} no existe`);
+    }
+  }
     return this.prisma.inventario.update({
       where: { id },
       data,

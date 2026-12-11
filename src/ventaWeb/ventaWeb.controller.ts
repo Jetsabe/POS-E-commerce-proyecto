@@ -20,32 +20,32 @@ import { Request } from '@nestjs/common';
 export class VentaWebController {
     constructor(private readonly ventaWebService: VentaWebService){}
      
-    @Roles('ADMIN','VENDEDOR','CAJERO')
-    @ApiOperation({summary: 'Registrar Venta'})
-    @Post()
-    crearVenta(@Body() createVentaWebDto: CreateVentaWebDto){
-        return this.ventaWebService.create(createVentaWebDto)
-    }
+   @Roles('ADMIN', 'VENDEDOR', 'CAJERO')
+  @ApiOperation({ summary: 'Registrar venta web' })
+  @Post()
+  crearVenta(@Body() createVentaWebDto: CreateVentaWebDto) {
+    return this.ventaWebService.create(createVentaWebDto);
+  }
 
-    @Roles('ADMIN','CAJERO','VENDEDOR')
-    @ApiOperation({summary: 'Todos los pedidos'})
-    @Get()
-    findAll(){
-        return this.ventaWebService.findAll()
-    }
+  @Roles('ADMIN', 'CAJERO', 'VENDEDOR')
+  @ApiOperation({ summary: 'Listar todos los pedidos' })
+  @Get()
+  findAll() {
+    return this.ventaWebService.findAll();
+  }
 
-    @Roles('ADMIN','CAJERO','VENDEDOR')
-    @ApiOperation({summary: 'Todos los pedidos por id'})
-    @Get(':id')
-    findOne(@Param('id', ParseIntPipe)id:number){
-        return this.ventaWebService.findAll()
-    }
+  @Roles('ADMIN', 'CAJERO', 'VENDEDOR')
+  @ApiOperation({ summary: 'Buscar pedido por ID' })
+  @Get(':id')
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.ventaWebService.findOne(id);
+  }
 
-
-    @Roles('ADMIN','CAJERO','VENDEDOR')
-    @ApiOperation({summary: 'Actualizar pedidos'})
-    @Patch(':id/estado')
-    update(@Param('id', ParseIntPipe) id: number,
+  @Roles('ADMIN', 'CAJERO', 'VENDEDOR')
+  @ApiOperation({ summary: 'Actualizar estado del pedido' })
+  @Patch(':id/estado')
+  update(
+    @Param('id', ParseIntPipe) id: number,
     @Body() body: { estado: EstadoDeEnvio; comentario?: string },
     @Request() req: { user: { id: number } },
   ) {
@@ -56,7 +56,4 @@ export class VentaWebController {
       body.comentario,
     );
   }
-
-
-
 }

@@ -7,27 +7,28 @@ const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  console.log('Iniciando inyección de datos...');
+  console.log('Limpiando tablas y reiniciando IDs a 1...');
+
+  await prisma.$executeRawUnsafe(`
+    TRUNCATE TABLE 
+      "garantia", 
+      "historial_estado_envio", 
+      "detalleVenta", 
+      "ventaWeb", 
+      "punto_venta", 
+      "estado_caja", 
+      "inventario", 
+      "catalogo", 
+      "clienteWeb", 
+      "usuario" 
+    RESTART IDENTITY CASCADE;
+  `);
 
   const hashedPassword = await bcrypt.hash('password123', 10);
 
-
-  await prisma.garantia.deleteMany();
-  await prisma.historialEstadoEnvio.deleteMany();
-  await prisma.detalleVenta.deleteMany();
-  await prisma.ventaWeb.deleteMany();
-  await prisma.puntoVenta.deleteMany();
-  await prisma.estadoCaja.deleteMany();
-  await prisma.inventario.deleteMany();
-  await prisma.catalogo.deleteMany();
-
-  // ==========================================
-  // 1. USUARIOS (EMPLEADOS)
-  // ==========================================
-  const admin = await prisma.usuario.upsert({
-    where: { correo: 'admin@deportes.com' },
-    update: { password: hashedPassword },
-    create: {
+  // 1. USUARIOS (1 cuenta por cada rol: ADMIN, CAJERO, VENDEDOR)
+  const admin = await prisma.usuario.create({
+    data: {
       nombre: 'Laura Gómez',
       correo: 'admin@deportes.com',
       password: hashedPassword,
@@ -35,10 +36,8 @@ async function main() {
     },
   });
 
-  const cajero = await prisma.usuario.upsert({
-    where: { correo: 'cajero@deportes.com' },
-    update: { password: hashedPassword },
-    create: {
+  const cajero = await prisma.usuario.create({
+    data: {
       nombre: 'Andrés Morales',
       correo: 'cajero@deportes.com',
       password: hashedPassword,
@@ -46,10 +45,8 @@ async function main() {
     },
   });
 
-  const vendedor = await prisma.usuario.upsert({
-    where: { correo: 'vendedor@deportes.com' },
-    update: { password: hashedPassword },
-    create: {
+  const vendedor = await prisma.usuario.create({
+    data: {
       nombre: 'Sofía Castro',
       correo: 'vendedor@deportes.com',
       password: hashedPassword,
@@ -57,310 +54,114 @@ async function main() {
     },
   });
 
-  
-    // ==========================================
-  // 2. ESTADO DE CAJA (APERTURA Y CIERRE)
-  // ==========================================
-  await prisma.estadoCaja.createMany({
-    data: [
-      {
-        idUsuario: cajero.id,
-        fechaYhoraApertura: new Date('2026-12-06T08:00:00Z'),
-        montoApertura: 100000,
-        fechaYhoraCierre: new Date('2026-12-06T18:00:00Z'),
-        montoSistema: 680000,
-        montoCierre: 680000,
-        estado: 'CERRADO',
-      },
-      {
-        idUsuario: cajero.id,
-        fechaYhoraApertura: new Date('2026-12-07T08:00:00Z'),
-        montoApertura: 100000,
-        fechaYhoraCierre: null,
-        montoSistema: null,
-        montoCierre: null,
-        estado: 'ABIERTO',
-      },
-    ],
-  });
-
-  // ==========================================
-  // 3. CATÁLOGO E INVENTARIO
-  // ==========================================
-  const catConjuntoPantalon = await prisma.catalogo.create({
+  // 2. CLIENTE WEB (1 cuenta rol CLIENTE)
+  const cliente = await prisma.clienteWeb.create({
     data: {
-      nombre: 'Conjunto Deportivo Pro Fit',
-      categoria: 'SUDADERA_Y_PANTALON',
-      material: 'Interfil grueso',
-      precio: 140000,
+      nombre: 'Carlos Mendoza',
+      correo: 'carlos.cliente@gmail.com',
+      telefono: '3001234567',
+      password: hashedPassword,
+      activo: true,
     },
   });
 
-  const catConjuntoLicra = await prisma.catalogo.create({
+  // 3. ESTADO DE CAJA (1 turno ABIERTO para permitir ventas POS)
+  await prisma.estadoCaja.create({
     data: {
-      nombre: 'Set Training Mujer',
-      categoria: 'SUDADERA_Y_LICRA',
-      material: 'Suplex de compresión',
-      precio: 125000,
+      idUsuario: cajero.id,
+      montoApertura: 200000,
+      estado: 'ABIERTO',
     },
   });
 
-  const catSudadera = await prisma.catalogo.create({
+  // 4. CATÁLOGO (1 producto base)
+  const catalogo = await prisma.catalogo.create({
     data: {
-      nombre: 'Sudadera Oversize Urban',
+      nombre: 'Sudadera Térmica Pro',
       categoria: 'SUDADERA',
-      material: 'Algodón perchado',
-      precio: 85000,
+      material: 'Algodón Perchado 320g',
+      precio: 95000,
     },
   });
 
-  const inv1 = await prisma.inventario.create({
+  // 5. INVENTARIO (1 variante con stock suficiente)
+  const inventario = await prisma.inventario.create({
     data: {
-      idCatalogo: catConjuntoPantalon.id,
+      idCatalogo: catalogo.id,
       sku: 'SUD-NEG-M-001',
       talla: 'M',
       color: 'NEGRO',
-      cant_disponible: 20,
-      proveedor: 'Textiles Medellín S.A.',
-      precio_costo: 75000,
-    },
-  });
-
-  const inv2 = await prisma.inventario.create({
-    data: {
-      idCatalogo: catConjuntoPantalon.id,
-      sku: 'SUD-GRI-L-002',
-      talla: 'L',
-      color: 'GRIS',
-      cant_disponible: 15,
-      proveedor: 'Confecciones El Dorado Bogotá',
-      precio_costo: 75000,
-    },
-  });
-
-  const inv3 = await prisma.inventario.create({
-    data: {
-      idCatalogo: catConjuntoLicra.id,
-      sku: 'LIC-MAR-S-003',
-      talla: 'S',
-      color: 'MARRON',
-      cant_disponible: 18,
-      proveedor: 'Importadora Deportiva Cali',
-      precio_costo: 65000,
-    },
-  });
-
-  const inv4 = await prisma.inventario.create({
-    data: {
-      idCatalogo: catSudadera.id,
-      sku: 'SUD-NEG-XL-004',
-      talla: 'XL',
-      color: 'NEGRO',
-      cant_disponible: 10,
-      proveedor: 'Fábrica Textil Antioquia',
+      cant_disponible: 25,
+      proveedor: 'Textiles Deportivos SAS',
       precio_costo: 45000,
     },
   });
 
-  // ==========================================
-  // 4. VENTAS FÍSICAS (PUNTO DE VENTA POS)
-  // ==========================================
-  await prisma.puntoVenta.create({
+  // 6. PUNTO DE VENTA (1 venta física)
+  const puntoVenta = await prisma.puntoVenta.create({
     data: {
       idUsuario: cajero.id,
-      CiCliente: '24.590.282',
+      CiCliente: '1020304050',
       numero_comprobante: 'POS-2026-0001',
-      total: 140000,
+      total: 95000,
       metodo_de_pago: 'EFECTIVO',
-      detalle_venta: {
-        create: [
-          {
-            idInventario: inv1.id,
-            cantidad: 1,
-            precio_unitario: 140000,
-            costo_unitario: inv1.precio_costo,
-          },
-        ],
-      },
     },
   });
 
-  await prisma.puntoVenta.create({
-    data: {
-      idUsuario: vendedor.id,
-      CiCliente: '19.845.120',
-      numero_comprobante: 'POS-2026-0002',
-      total: 295000,
-      metodo_de_pago: 'TRANSFERENCIA',
-      detalle_venta: {
-        create: [
-          {
-            idInventario: inv3.id,
-            cantidad: 1,
-            precio_unitario: 125000,
-            costo_unitario: inv3.precio_costo,
-          },
-          {
-            idInventario: inv4.id,
-            cantidad: 2,
-            precio_unitario: 85000,
-            costo_unitario: inv4.precio_costo,
-          },
-        ],
-      },
-    },
-  });
-
-  // ==========================================
-  // 5. CLIENTES WEB Y ÓRDENES (WEB + REDES SOCIALES)
-  // ==========================================
-  const clienteWeb1 = await prisma.clienteWeb.upsert({
-    where: { correo: 'mateo.rodriguez@correo.com' },
-    update: { password: hashedPassword },
-    create: {
-      nombre: 'Mateo Rodríguez',
-      correo: 'mateo.rodriguez@correo.com',
-      telefono: '3104567890',
-      password: hashedPassword,
-    },
-  });
-
-  const clienteWeb2 = await prisma.clienteWeb.upsert({
-    where: { correo: 'valentina.lopez@correo.com' },
-    update: { password: hashedPassword },
-    create: {
-      nombre: 'Valentina López',
-      correo: 'valentina.lopez@correo.com',
-      telefono: '3209876543',
-      password: hashedPassword,
-    },
-  });
-
-  await prisma.ventaWeb.create({
+  // 7. VENTA WEB (1 pedido en línea)
+  const ventaWeb = await prisma.ventaWeb.create({
     data: {
       origen: 'WEB',
-      idClienteWeb: clienteWeb1.id,
+      idClienteWeb: cliente.id,
       idUsuario: vendedor.id,
       numero_ticket: 'WEB-2026-0001',
-      estado: 'EN_CAMINO',
-      nombre_envio: 'Mateo Rodríguez',
-      telefono_envio: '3104567890',
-      direccion_envio: 'Calle 85 # 15-20, Apto 402, Bogotá',
-      referencias_envio: 'Edificio ladrillo a la vista, dejar en portería',
-      total: 140000,
-      detalle_venta: {
-        create: [
-          {
-            idInventario: inv2.id,
-            cantidad: 1,
-            precio_unitario: 140000,
-            costo_unitario: inv2.precio_costo,
-          },
-        ],
-      },
-      historial_envios: {
-        create: [
-          {
-            estado: 'PENDIENTE',
-            comentario: 'Pedido generado desde la tienda web',
-          },
-          {
-            idUsuario: vendedor.id,
-            estado: 'PAGADO',
-            comentario: 'Pago confirmado por pasarela',
-          },
-          {
-            idUsuario: vendedor.id,
-            estado: 'EN_CAMINO',
-            comentario: 'Despachado con guía Interrapidísimo #7000984512',
-          },
-        ],
-      },
+      estado: 'ENTREGADO',
+      nombre_envio: 'Carlos Mendoza',
+      telefono_envio: '3001234567',
+      direccion_envio: 'Calle 100 # 19-61, Bogotá',
+      referencias_envio: 'Portería principal',
+      total: 95000,
     },
   });
 
-  await prisma.ventaWeb.create({
+  // 8. HISTORIAL ESTADO ENVÍO (1 registro asociado a la VentaWeb #1)
+  await prisma.historialEstadoEnvio.create({
     data: {
-      origen: 'WEB',
-      idClienteWeb: clienteWeb2.id,
-      idUsuario: admin.id,
-      numero_ticket: 'WEB-2026-0003',
-      estado: 'PAGADO',
-      nombre_envio: 'Valentina López',
-      telefono_envio: '3209876543',
-      direccion_envio: 'Carrera 43A # 10-50, El Poblado, Medellín',
-      referencias_envio: 'Frente al parque principal, torre B',
-      total: 250000,
-      detalle_venta: {
-        create: [
-          {
-            idInventario: inv3.id,
-            cantidad: 2,
-            precio_unitario: 125000,
-            costo_unitario: inv3.precio_costo,
-          },
-        ],
-      },
-      historial_envios: {
-        create: [
-          {
-            estado: 'PENDIENTE',
-            comentario: 'Pedido generado desde la tienda web',
-          },
-          {
-            idUsuario: admin.id,
-            estado: 'PAGADO',
-            comentario: 'Transferencia verificada',
-          },
-        ],
-      },
+      idVentaWeb: ventaWeb.id,
+      idUsuario: vendedor.id,
+      estado: 'ENTREGADO',
+      comentario: 'Pedido entregado sin novedad',
     },
   });
 
-    await prisma.ventaWeb.create({
+  // 9. DETALLE DE VENTA (1 línea asociada a VentaWeb #1)
+  const detalleVenta = await prisma.detalleVenta.create({
     data: {
-      origen: 'WEB',
-      idClienteWeb: clienteWeb2.id,
-      idUsuario: admin.id,
-      numero_ticket: 'WEB-2026-0002',
-      estado: 'PAGADO',
-      nombre_envio: 'Valentina López',
-      telefono_envio: '3209876543',
-      direccion_envio: 'Carrera 43A # 10-50, El Poblado, Medellín',
-      referencias_envio: 'Frente al parque principal, torre B',
-      total: 250000,
-      detalle_venta: {
-        create: [
-          {
-            idInventario: inv3.id,
-            cantidad: 2,
-            precio_unitario: 125000,
-            costo_unitario: inv3.precio_costo,
-          },
-        ],
-      },
-      historial_envios: {
-        create: [
-          {
-            estado: 'PENDIENTE',
-            comentario: 'Pedido generado desde la tienda web',
-          },
-          {
-            idUsuario: admin.id,
-            estado: 'PAGADO',
-            comentario: 'Pago confirmado por transferencia',
-          },
-        ],
-      },
+      idVentaWeb: ventaWeb.id,
+      idInventario: inventario.id,
+      cantidad: 1,
+      precio_unitario: 95000,
+      costo_unitario: 45000,
     },
   });
 
-  console.log('¡Datos inyectados con éxito!');
+  // 10. GARANTÍA (1 reclamo asociado al DetalleVenta #1)
+  await prisma.garantia.create({
+    data: {
+      idDetalleVenta: detalleVenta.id,
+      idUsuario: admin.id,
+      motivo: 'Costura suelta en el puño',
+      observacion: 'En revisión por control de calidad',
+      resolucion: 'PENDIENTE',
+    },
+  });
+
+  console.log('Seed mínimo cargado con éxito (1 registro por tabla).');
 }
 
 main()
   .catch((e) => {
-    console.error('Error al ejecutar el semillero:', e);
+    console.error('Error al ejecutar el seed:', e);
     process.exit(1);
   })
   .finally(async () => {

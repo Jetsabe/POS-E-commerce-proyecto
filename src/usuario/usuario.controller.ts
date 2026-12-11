@@ -11,6 +11,7 @@ import { CreateUsuarioDto } from './DTO/create.usuario.dto.js';
 
 
 
+
 @ApiTags('usuario')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -24,19 +25,21 @@ export class UsuarioController {
   create(@Body() createUsuarioDto: CreateUsuarioDto) {
     return this.usuarioService.create(createUsuarioDto);
   }
-
+  @Roles('ADMIN','CAJERO')
   @ApiOperation({ summary: 'Obtener usuario por ID'})
   @Get(':id')
   async findOne(@Param('id', ParseIntPipe)id:number){
     return this.usuarioService.findOne(id);
   }
 
+  @Roles('ADMIN','CAJERO')
   @ApiOperation({ summary: 'Obtener todos los usuarios' })
   @Get()
   findAll() {
     return this.usuarioService.findAll();
   }
-
+  
+  @Roles('ADMIN')
   @ApiOperation({summary: 'Actualizar usuario'})
   @Patch(':id')
   update(@Param('id', ParseIntPipe)id: number,
@@ -45,6 +48,7 @@ export class UsuarioController {
     return this.usuarioService.update(id,updateUsuarioDto)
 }
 
+@Roles('ADMIN')
 @ApiOperation({summary: 'Eliminar usuario'})
 remove(@Param('id', ParseIntPipe)id: number){
     return this.usuarioService.remove(id);

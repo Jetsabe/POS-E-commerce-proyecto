@@ -37,7 +37,7 @@ export class InventarioController {
     return this.inventarioService.findAll()
   }
 
-  @Roles('ADMIN')
+  @Roles('ADMIN','CAJERO')
   @ApiOperation({summary: 'Actualizar stock'})
   @Patch(':id')
   update(
@@ -46,6 +46,8 @@ export class InventarioController {
     ) {
       return this.inventarioService.update(id, updateInventarioDto);
     }
+
+
   @Roles('ADMIN')
   @ApiOperation({summary: 'Eliminar producto de stock'})
   @Delete(':id')
