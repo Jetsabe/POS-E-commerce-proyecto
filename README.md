@@ -5,7 +5,6 @@ API RESTful desarrollada con **NestJS**, **Prisma ORM** y **PostgreSQL** para la
 ## Enlace al Proyecto Desplegado
 
 * **API en Producción:** `[Pega aquí tu URL de Render, ej. https://onrender.com]`
-* **Documentación Interactiva (Swagger):** `[Pega aquí tu URL de Swagger, ej. https://onrender.com]`
 
 ---
 
@@ -13,13 +12,17 @@ API RESTful desarrollada con **NestJS**, **Prisma ORM** y **PostgreSQL** para la
 
 La base de datos cuenta con un script de inicialización (`prisma/seed.ts`) que carga usuarios de prueba para cada rol del sistema, además de catálogo, inventario, ventas POS y pedidos web:
 
-| Rol | Nombre | Correo Electrónico | Contraseña |
-| :--- | :--- | :--- | :--- |
-| **ADMIN** | Laura Gómez | `admin@deportes.com` | `password123` |
-| **CAJERO** | Andrés Morales | `cajero@deportes.com` | `password123` |
-| **VENDEDOR** | Sofía Castro | `vendedor@deportes.com` | `password123` |
-| **CLIENTE WEB** | Carlos Mendoza | `carlos.cliente@gmail.com` | `password123` |
+Admin-Laura Gomez
+"correo": "admin@deportes.com",
+  "password": "--------"
 
+cajero-Andres Morales
+"correo": "cajero@deportes.com",
+  "password": "-------"
+
+vendedor- Sofia Castro
+"correo": "vendedor@deportes.com",
+  "password": "-------"
 ---
 
 ## Cómo Correr el Proyecto Localmente

@@ -77,7 +77,7 @@ export class UsuarioService {
     }
     return this.prisma.usuario.update({
         where: {id},
-        data: UpdateUsuarioDto,
+        data: data,
         select:{
              id: true,
         nombre: true,
