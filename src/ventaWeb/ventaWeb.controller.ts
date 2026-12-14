@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Req } from '@nestjs/common';
 import { UseGuards } from '@nestjs/common'
 import { JwtAuthGuard } from '../Auth/guard/jwt-auth.guard.js'
 import { RolesGuard } from '../Auth/guard/roles.guard.js'
@@ -23,8 +23,8 @@ export class VentaWebController {
    @Roles('ADMIN', 'VENDEDOR', 'CAJERO')
   @ApiOperation({ summary: 'Registrar venta web' })
   @Post()
-  crearVenta(@Body() createVentaWebDto: CreateVentaWebDto) {
-    return this.ventaWebService.create(createVentaWebDto);
+  crearVenta(@Req() req: any, @Body() createVentaWebDto: CreateVentaWebDto) {
+  return this.ventaWebService.create(req.user.id, createVentaWebDto);
   }
 
   @Roles('ADMIN', 'CAJERO', 'VENDEDOR')

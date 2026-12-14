@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Post, Req } from '@nestjs/common';
 import { EstadoCajaService } from './estadoCaja.service.js';
 import { CreateEstadoCajaDto } from './DTO/create.estadoCaja.dto.js';
 import { UpdateEstadoCajaDto } from './DTO/update.estadoCaja.dto.js';
@@ -21,8 +21,8 @@ export class EstadoCajaController {
 @Roles('ADMIN','CAJERO')    
 @ApiOperation({summary: 'Abrir caja'})
 @Post()
-abrirCaja(@Body()createEstadoCajaDto: CreateEstadoCajaDto){ 
- return this.estadoCajaService.abrirCaja(createEstadoCajaDto)
+abrirCaja(@Req() req: any, @Body() dto: CreateEstadoCajaDto) {
+  return this.estadoCajaService.abrirCaja(req.user.id, dto);
 } 
 
 @Roles('CAJERO','ADMIN')

@@ -9,24 +9,25 @@ import { EstadoDeEnvio } from '../../generated/prisma/enums.js';
 export class VentaWebService {
     constructor(private readonly prisma: PrismaService){}
 
-   async create(createVentaWebDto: CreateVentaWebDto) {
-    return this.prisma.ventaWeb.create({
-      data: {
-        ...createVentaWebDto,
-        fechaYhora: createVentaWebDto.fechaYhora
-          ? new Date(createVentaWebDto.fechaYhora)
-          : undefined,
+   async create(idUsuario: number, createVentaWebDto: CreateVentaWebDto) {
+  return this.prisma.ventaWeb.create({
+    data: {
+      ...createVentaWebDto,
+      idUsuario,
+      fechaYhora: createVentaWebDto.fechaYhora
+        ? new Date(createVentaWebDto.fechaYhora)
+        : undefined,
+    },
+    include: {
+      cliente_web: {
+        select: { id: true, nombre: true, correo: true, telefono: true },
       },
-      include: {
-        cliente_web: {
-          select: { id: true, nombre: true, correo: true, telefono: true },
-        },
-        usuario: {
-          select: { id: true, nombre: true, correo: true },
-        },
+      usuario: {
+        select: { id: true, nombre: true, correo: true },
       },
-    });
-  }
+    },
+  });
+}
 
   async findAll() {
     return this.prisma.ventaWeb.findMany({

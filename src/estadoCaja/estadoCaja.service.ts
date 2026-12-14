@@ -13,31 +13,33 @@ export class EstadoCajaService {
   constructor(private readonly prisma: PrismaService) {}
 
   // ABRIR CAJA (Asignación automática de base fija)
-  async abrirCaja(dto: CreateEstadoCajaDto) {
-    const cajaAbierta = await this.prisma.estadoCaja.findFirst({
-      where: { estado: 'ABIERTO' },
-    });
+ async abrirCaja(idUsuario: number, dto?: CreateEstadoCajaDto) {
+  const cajaAbierta = await this.prisma.estadoCaja.findFirst({
+    where: { estado: 'ABIERTO' },
+  });
 
-    if (cajaAbierta) {
-      throw new BadRequestException('Ya existe una sesión de caja abierta actualmente.');
-    }
-
-    const usuarioExiste = await this.prisma.usuario.findUnique({
-      where: { id: dto.idUsuario },
-    });
-
-    if (!usuarioExiste) {
-      throw new NotFoundException(`El usuario con ID ${dto.idUsuario} no existe.`);
-    }
-
-    return this.prisma.estadoCaja.create({
-      data: {
-        idUsuario: dto.idUsuario,
-        montoApertura: this.BASE_INICIAL_CAJA,
-        estado: 'ABIERTO',
-      },
-    });
+  if (cajaAbierta) {
+    throw new BadRequestException('Ya existe una sesión de caja abierta actualmente.');
   }
+
+  const usuarioExiste = await this.prisma.usuario.findUnique({
+    where: { id: idUsuario },
+  });
+
+  if (!usuarioExiste) {
+    throw new NotFoundException(`El usuario con ID ${idUsuario} no existe.`);
+  }
+
+  return this.prisma.estadoCaja.create({
+    data: {
+      idUsuario,
+      montoApertura: this.BASE_INICIAL_CAJA,
+      estado: 'ABIERTO',
+    },
+  });
+}
+
+   
 
   //CONSULTAR ESTADO ACTUAL EN TIEMPO REAL
   async obtenerCajaActual() {

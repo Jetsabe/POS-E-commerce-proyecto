@@ -20,11 +20,6 @@ export class CreateVentaWebDto{
     @IsInt({message:'El id de cliente debe ser un numero'})
     idClienteWeb?: number;
 
-    @ApiProperty({example:1})
-    @IsOptional()
-    @IsInt({message:'El id de usuario debe ser un numero'})
-    idUsuario?: number;
-
     @ApiProperty({example: '123'})
     @IsString()
     numero_ticket: string;
