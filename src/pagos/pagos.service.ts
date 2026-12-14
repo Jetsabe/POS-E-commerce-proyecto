@@ -2,6 +2,7 @@ import { Injectable, HttpException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { EstadoDeEnvio } from '../../generated/prisma/enums.js';
 
+
 @Injectable()
 export class PagosService {
   private readonly mockPayUrl =
@@ -9,7 +10,7 @@ export class PagosService {
 
   constructor(private prisma: PrismaService) {}
 
-  async iniciarPago(ventaWebId: number) {
+  async iniciarPago(ventaWebId: number, nombre: string) {
     // 1. Buscamos la venta real en Neon
     const venta = await this.prisma.ventaWeb.findUnique({
       where: { id: ventaWebId },
@@ -31,6 +32,7 @@ export class PagosService {
         currency: 'USD',
         metadata: {
           order_id: String(venta.id),
+          customer_name: nombre,
         },
       }),
     });
@@ -44,12 +46,16 @@ export class PagosService {
       );
     }
 
-    return data;
+    return {
+      ...data,
+      cliente: nombre,
+    };
   }
 
   async procesarWebhook(payload: any) {
-    const orderId =
-      payload?.metadata?.order_id || payload?.data?.metadata?.order_id;
+    const metadata = payload?.metadata || payload?.data?.metadata;
+    const orderId = metadata?.order_id;
+    const customerName = metadata?.customer_name;
     const status = payload?.status || payload?.data?.status;
 
     if (
@@ -66,7 +72,9 @@ export class PagosService {
           historial_envios: {
             create: {
               estado: EstadoDeEnvio.PAGADO,
-              comentario: 'Pago aprobado automáticamente vía MockPay Webhook',
+              comentario: customerName
+                ? `Pago aprobado vía MockPay por: ${customerName}`
+                : 'Pago aprobado automáticamente vía MockPay Webhook',
             },
           },
         },

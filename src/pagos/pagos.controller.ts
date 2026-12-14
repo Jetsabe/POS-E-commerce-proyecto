@@ -8,7 +8,7 @@ export class PagosController {
 
   @Post('iniciar')
   iniciarPago(@Body() dto: IniciarPagoDto) {
-    return this.pagosService.iniciarPago(dto.ventaWebId);
+    return this.pagosService.iniciarPago(dto.ventaWebId, dto.nombre);
   }
 
   @Post('webhook')
